@@ -4,9 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Consentimiento Informado — IdentidadLibre Piloto Alpha</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
+/* Fuentes propias (SIL OFL 1.1, ver /fonts/*-LICENSE.txt) */
+@font-face { font-family: 'Syne'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/syne-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Syne'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/syne-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Syne'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/syne-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Syne'; font-style: normal; font-weight: 800; font-display: swap; src: url('/fonts/syne-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 300; font-display: swap; src: url('/fonts/dm-sans-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/dm-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/dm-sans-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'DM Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/dm-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Dancing Script'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/dancing-script-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Great Vibes'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/great-vibes-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Pacifico'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/pacifico-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Sacramento'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/sacramento-latin-400-normal.woff2') format('woff2'); }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
   --ink: #0D1F0F; --ink-soft: #4A5E4C;
@@ -114,7 +125,10 @@ hr { border: none; border-top: 1px solid var(--stone-mid); margin: 32px 0; }
 .timestamp-box { background: var(--stone); border-radius: 10px; padding: 14px 20px; font-family: 'DM Mono', monospace; font-size: .8125rem; color: var(--ink-soft); display: inline-block; margin-bottom: 24px; }
 
 /* Print styles */
+.print-only { display: none; }
 @media print {
+  .print-only { display: grid !important; }
+  .no-print { display: none !important; }
   body { background: #fff; padding: 0; }
   .back-link, .btn-row, .critical-notice, .consent-check, nav { display: none; }
   .doc-card { box-shadow: none; border: 1px solid #ddd; }
@@ -142,6 +156,8 @@ hr { border: none; border-top: 1px solid var(--stone-mid); margin: 32px 0; }
         <div class="doc-meta-item"><strong>Clasificación</strong>Datos sensibles biométricos</div>
       </div>
     </div>
+
+    <div id="aviso-piloto-top" class="no-print" role="status" style="background:var(--stone);border:1.5px solid var(--leaf);border-radius:10px;padding:14px 18px;margin:24px 40px 0;font-size:.95rem;color:var(--ink)">Piloto en preparación. Pronto podrás diligenciar el formulario y enviar tu consentimiento. Te avisaremos cuando esté plenamente habilitado.</div>
 
     <!-- Body -->
     <div class="doc-body" id="form-body">
@@ -254,6 +270,7 @@ hr { border: none; border-top: 1px solid var(--stone-mid); margin: 32px 0; }
 
       <!-- Signature -->
       <div class="signature-section">
+        <div id="aviso-piloto" class="no-print" role="status" style="background:var(--stone);border:1.5px solid var(--leaf);border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:.95rem;color:var(--ink)">Piloto en preparación. Pronto podrás diligenciar el formulario y enviar tu consentimiento. Te avisaremos cuando esté plenamente habilitado.</div>
         <div class="sig-title">Declaración de consentimiento</div>
         <div class="sig-sub">He leído y entendido toda la información anterior. Doy mi consentimiento voluntario, libre e informado para que IdentidadLibre procese mis datos biométricos con el fin de crear mi SSI Passport.</div>
 
@@ -276,8 +293,61 @@ hr { border: none; border-top: 1px solid var(--stone-mid); margin: 32px 0; }
           </div>
         </div>
 
+        <!-- Firma electrónica -->
+        <div class="sig-firma-wrap no-print" style="margin-top:24px">
+          <label style="font-size:.8125rem;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:12px">Firma electrónica <span style="color:var(--leaf)">*</span></label>
+
+          <!-- Tabs -->
+          <div style="display:flex;gap:8px;margin-bottom:16px" id="firma-tabs">
+            <button type="button" onclick="setFirmaTipo('texto')" id="tab-texto"
+              style="padding:8px 16px;border-radius:100px;border:1.5px solid var(--leaf);background:var(--leaf);color:#fff;font-size:.8125rem;font-weight:600;cursor:pointer">
+              ✍️ Escribir nombre
+            </button>
+            <button type="button" onclick="setFirmaTipo('dibujo')" id="tab-dibujo"
+              style="padding:8px 16px;border-radius:100px;border:1.5px solid var(--stone-mid);background:transparent;color:var(--ink-soft);font-size:.8125rem;font-weight:600;cursor:pointer">
+              🖊️ Dibujar firma
+            </button>
+          </div>
+
+          <!-- Opción 1: texto con fuente cursiva -->
+          <div id="firma-texto" style="display:block">
+            <input type="text" id="firma-texto-input" placeholder="Escribe tu nombre completo"
+              oninput="previsualizarFirma()"
+              style="width:100%;padding:12px 16px;border:1.5px solid var(--stone-mid);border-radius:10px;font-size:1rem;font-family:'DM Sans',sans-serif;margin-bottom:10px">
+            <div style="margin-bottom:8px;font-size:.8rem;color:var(--ink-soft)">Elige el estilo de tu firma:</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+              <button type="button" onclick="setFirmaFont('Dancing Script', this)" class="font-btn" style="font-family:'Dancing Script',cursive;font-size:1.2rem;padding:6px 14px;border-radius:8px;border:1.5px solid var(--stone-mid);background:#fff;cursor:pointer">Tu firma</button>
+              <button type="button" onclick="setFirmaFont('Great Vibes', this)" class="font-btn" style="font-family:'Great Vibes',cursive;font-size:1.2rem;padding:6px 14px;border-radius:8px;border:1.5px solid var(--stone-mid);background:#fff;cursor:pointer">Tu firma</button>
+              <button type="button" onclick="setFirmaFont('Pacifico', this)" class="font-btn" style="font-family:'Pacifico',cursive;font-size:1.2rem;padding:6px 14px;border-radius:8px;border:1.5px solid var(--stone-mid);background:#fff;cursor:pointer">Tu firma</button>
+              <button type="button" onclick="setFirmaFont('Sacramento', this)" class="font-btn" style="font-family:'Sacramento',cursive;font-size:1.2rem;padding:6px 14px;border-radius:8px;border:1.5px solid var(--stone-mid);background:#fff;cursor:pointer">Tu firma</button>
+            </div>
+            <div id="firma-preview" style="min-height:70px;border:1.5px dashed var(--stone-mid);border-radius:10px;display:flex;align-items:center;justify-content:center;padding:12px;font-size:2rem;color:var(--ink);font-family:'Dancing Script',cursive;background:var(--stone)">
+              <span style="color:var(--ink-soft);font-size:1rem;font-family:'DM Sans',sans-serif">Vista previa de tu firma</span>
+            </div>
+          </div>
+
+          <!-- Opción 2: canvas dibujo -->
+          <div id="firma-dibujo" style="display:none">
+            <canvas id="firma-canvas" width="560" height="120"
+              style="border:1.5px solid var(--stone-mid);border-radius:10px;background:#fff;cursor:crosshair;touch-action:none;width:100%;max-width:560px;display:block"></canvas>
+            <button type="button" onclick="limpiarCanvas()"
+              style="margin-top:8px;font-size:.8125rem;color:var(--ink-soft);background:none;border:none;cursor:pointer;text-decoration:underline">
+              Limpiar y volver a dibujar
+            </button>
+          </div>
+        </div>
+
+        <!-- PENDIENTE: no publicar esta página hasta que el envío al servidor registre fecha y hora. -->
+        <!-- Fecha -->
+        <div class="sig-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:20px">
+          <div class="no-print">
+            <label style="font-size:.8125rem;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:8px">Fecha</label>
+            <div id="fecha-auto" style="padding:12px 16px;background:var(--stone);border:1.5px solid var(--stone-mid);border-radius:10px;font-size:.95rem;color:var(--ink);font-weight:500">La fecha y hora de tu firma las registra nuestro servidor al enviar el formulario.</div>
+          </div>
+        </div>
+
         <!-- Firma manuscrita (versión impresa) -->
-        <div class="sig-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:16px" class="print-only">
+        <div class="sig-fields print-only" style="grid-template-columns:1fr 1fr;gap:32px;margin-top:16px">
           <div>
             <div class="sig-line"></div>
             <div class="sig-field-label">Firma del participante</div>
@@ -327,26 +397,134 @@ hr { border: none; border-top: 1px solid var(--stone-mid); margin: 32px 0; }
 </div>
 
 <script>
+// poner en true solo cuando el servidor registre el consentimiento
+const CONSENT_ENABLED = false;
+if (CONSENT_ENABLED) {
+  ['aviso-piloto-top', 'aviso-piloto'].forEach(function(id) {
+    var aviso = document.getElementById(id);
+    if (aviso) aviso.style.display = 'none';
+  });
+}
+
+// ── TIPO DE FIRMA ─────────────────────────────────────────────────────────
+var firmaTipo = 'texto';
+var firmaFont = 'Dancing Script';
+var canvasUsado = false;
+
+function setFirmaTipo(tipo) {
+  firmaTipo = tipo;
+  ['texto','dibujo'].forEach(function(t) {
+    document.getElementById('firma-'+t).style.display = t===tipo ? 'block' : 'none';
+    var tab = document.getElementById('tab-'+t);
+    if(t===tipo) {
+      tab.style.background = 'var(--leaf)';
+      tab.style.color = '#fff';
+      tab.style.borderColor = 'var(--leaf)';
+    } else {
+      tab.style.background = 'transparent';
+      tab.style.color = 'var(--ink-soft)';
+      tab.style.borderColor = 'var(--stone-mid)';
+    }
+  });
+  if(tipo==='dibujo') iniciarCanvas();
+}
+
+// ── FIRMA TEXTO ───────────────────────────────────────────────────────────
+function setFirmaFont(font, btn) {
+  firmaFont = font;
+  document.querySelectorAll('.font-btn').forEach(function(b) {
+    b.style.borderColor = 'var(--stone-mid)';
+    b.style.background = '#fff';
+  });
+  btn.style.borderColor = 'var(--leaf)';
+  btn.style.background = 'var(--leaf-xlight)';
+  previsualizarFirma();
+}
+
+function previsualizarFirma() {
+  var val = document.getElementById('firma-texto-input').value;
+  var prev = document.getElementById('firma-preview');
+  var texto = val.trim() ? val : 'Tu firma';
+  document.querySelectorAll('.font-btn').forEach(function(b) {
+    b.textContent = texto;
+  });
+  var span = document.createElement('span');
+  if(val.trim()) {
+    span.style.fontFamily = "'" + firmaFont + "', cursive";
+    span.style.fontSize = '2rem';
+    span.style.color = 'var(--ink)';
+    span.textContent = val;
+  } else {
+    span.style.color = 'var(--ink-soft)';
+    span.style.fontSize = '1rem';
+    span.style.fontFamily = "'DM Sans', sans-serif";
+    span.textContent = 'Vista previa de tu firma';
+  }
+  prev.replaceChildren(span);
+}
+
+// ── FIRMA CANVAS ──────────────────────────────────────────────────────────
+var canvasIniciado = false;
+function iniciarCanvas() {
+  if(canvasIniciado) return;
+  canvasIniciado = true;
+  var canvas = document.getElementById('firma-canvas');
+  var ctx = canvas.getContext('2d');
+  var drawing = false;
+  ctx.strokeStyle = '#0D1F0F';
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+
+  function getPos(e) {
+    var r = canvas.getBoundingClientRect();
+    var scaleX = canvas.width / r.width;
+    var scaleY = canvas.height / r.height;
+    var src = e.touches ? e.touches[0] : e;
+    return { x: (src.clientX - r.left)*scaleX, y: (src.clientY - r.top)*scaleY };
+  }
+
+  canvas.addEventListener('mousedown', function(e){ drawing=true; var p=getPos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); });
+  canvas.addEventListener('mousemove', function(e){ if(!drawing) return; var p=getPos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); canvasUsado=true; });
+  canvas.addEventListener('mouseup', function(){ drawing=false; });
+  canvas.addEventListener('mouseleave', function(){ drawing=false; });
+  canvas.addEventListener('touchstart', function(e){ e.preventDefault(); drawing=true; var p=getPos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); });
+  canvas.addEventListener('touchmove', function(e){ e.preventDefault(); if(!drawing) return; var p=getPos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); canvasUsado=true; });
+  canvas.addEventListener('touchend', function(){ drawing=false; });
+}
+
+function limpiarCanvas() {
+  var canvas = document.getElementById('firma-canvas');
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+  canvasUsado = false;
+}
+
+// ── VALIDACIÓN ────────────────────────────────────────────────────────────
 function checkConsent() {
   const checked = document.getElementById('consent-check').checked;
-  document.getElementById('btn-firmar').disabled = !checked;
+  document.getElementById('btn-firmar').disabled = !checked || !CONSENT_ENABLED;
 }
 
 function firmarConsentimiento() {
+  if(!CONSENT_ENABLED) return;
   const nombre = document.getElementById('sig-nombre').value.trim();
   const cedula = document.getElementById('sig-cedula').value.trim();
-  const email = document.getElementById('sig-email').value.trim();
+  const email  = document.getElementById('sig-email').value.trim();
 
   if(!nombre || !cedula || !email) {
-    alert('Por favor completa al menos nombre, cédula y correo electrónico.');
+    alert('Por favor completa nombre, cédula y correo electrónico.');
     return;
+  }
+
+  // Validar firma según tipo
+  if(firmaTipo === 'texto') {
+    var textoFirma = document.getElementById('firma-texto-input').value.trim();
+    if(!textoFirma) { alert('Por favor escribe tu nombre en el campo de firma.'); return; }
+  } else if(firmaTipo === 'dibujo') {
+    if(!canvasUsado) { alert('Por favor dibuja tu firma en el recuadro.'); return; }
   }
 
   const now = new Date();
   const ts = now.toISOString().replace('T',' ').substring(0,19) + ' UTC';
-
-  // In production: send to backend / API
-  console.log('Consent signed:', { nombre, cedula, email, timestamp: ts });
 
   document.getElementById('form-body').style.display = 'none';
   const success = document.getElementById('success-state');
@@ -354,6 +532,9 @@ function firmarConsentimiento() {
   document.getElementById('success-name').textContent = nombre;
   document.getElementById('timestamp-val').textContent = ts;
 }
+
+// Estado inicial: estilo Dancing Script seleccionado y botones con texto por defecto
+setFirmaFont('Dancing Script', document.querySelector('.font-btn'));
 </script>
 </body>
 </html>
